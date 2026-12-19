@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6c4ae">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>For manar — A New Year’s Letter</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vendor/gsap.min.js"></script>
+  <script defer src="music.js"></script>
+  <script defer src="lake.js"></script>
+  <script defer src="garden.js"></script>
+  <script defer src="lily.js"></script>
+  <script defer src="bouquet.js"></script>
+  <script defer src="letter.js"></script>
+</head>
+<body>
+  <picture aria-hidden="true">
+    <source media="(max-aspect-ratio: 7/10)" srcset="art/portrait.webp">
+    <source media="(max-aspect-ratio: 5/4)" srcset="art/square.webp">
+    <img class="garden" alt="" src="art/garden.webp" fetchpriority="high">
+  </picture>
+  <div id="land" aria-hidden="true" hidden>
+    <div class="vista">
+      <picture>
+        <source media="(max-aspect-ratio: 7/10)" srcset="art/dusk-portrait.webp">
+        <source media="(max-aspect-ratio: 5/4)" srcset="art/dusk-square.webp">
+        <img id="dusk" src="art/dusk-garden.webp" alt="">
+      </picture>
+      <picture>
+        <source media="(max-aspect-ratio: 7/10)" srcset="art/night-portrait.webp">
+        <source media="(max-aspect-ratio: 5/4)" srcset="art/night-square.webp">
+        <img id="night" src="art/night-garden.webp" alt="">
+      </picture>
+      <canvas id="water"></canvas>
+    </div>
+    <picture>
+      <source media="(max-aspect-ratio: 7/10)" srcset="art/bough-portrait.webp">
+      <source media="(max-aspect-ratio: 5/4)" srcset="art/bough-square.webp">
+      <img id="bough" src="art/bough-garden.webp" alt="">
+    </picture>
+    <picture>
+      <source media="(max-aspect-ratio: 7/10)" srcset="art/grass-portrait.webp">
+      <source media="(max-aspect-ratio: 5/4)" srcset="art/grass-square.webp">
+      <img id="grass" src="art/grass-garden.webp" alt="">
+    </picture>
+    <canvas id="bouquet"></canvas>
+  </div>
+  <div class="air" aria-hidden="true"></div>
+  <canvas id="atmosphere" aria-hidden="true"></canvas>
+  <main data-scene="invitation">
+    <header>
+      <p>A New Year’s Letter</p>
+      <h1>For manar</h1>
+      <svg class="ornament" viewBox="0 0 200 24" aria-hidden="true">
+        <defs>
+          <g id="scroll" fill="none" stroke="currentColor" stroke-width="1.25">
+            <path d="M3 12Q20 15 43 10T77 13Q84 16 88 11M37 11Q55 9 65 15T77 13C78 9 73 9 73 12"/>
+            <path d="M9 12 23 11 29 12 22 14Z M49 9Q53 2 65 5Q61 9 49 9" fill="currentColor" stroke="none"/>
+          </g>
+          <g id="flourish">
+            <use href="#scroll"/><use href="#scroll" transform="translate(200) scale(-1 1)"/>
+            <path fill="currentColor" d="M100 20C96 16 88 11 92 6Q96 2 100 8Q104 2 108 6C112 11 104 16 100 20"/>
+          </g>
+        </defs>
+        <use href="#flourish"/>
+      </svg>
+    </header>
+    <div class="envelope" aria-hidden="true">
+      <img class="pocket" src="art/pocket.webp" alt="">
+      <img class="flap" src="art/flap.webp" alt="">
+      <span class="wax"><img src="art/wax.webp" alt=""></span>
+    </div>
+    <img class="pocket-front" src="art/pocket.webp" alt="" hidden>
+    <article hidden aria-live="polite">
+      <div class="message">
+        <h2>Hey, manar…</h2>
+        <p>I made something for you.</p>
+        <svg class="heart" viewBox="0 0 90 54" aria-hidden="true">
+          <path d="M4 39Q23 37 43 45C-5 5 33 -10 46 22C64 -10 93 10 45 47Q63 33 86 35"/>
+        </svg>
+      </div>
+    </article>
+    <section id="words" aria-live="polite" aria-atomic="true" hidden></section>
+    <template id="ink-trail">
+      <svg viewBox="0 0 260 32" aria-hidden="true" class="ink-trail">
+        <path d="M3 21Q91 2 189 14C219 19 223 22 212 20C193 15 228 -2 233 12C242 -3 253 7 231 23C233 12 241 9 257 14"/>
+      </svg>
+    </template>
+    <button id="advance" type="button" aria-label="Open letter"></button>
+    <section class="ending" hidden aria-live="polite">
+      <h2>Happy New Year<span>manar</span></h2>
+    </section>
+  </main>
+  <audio id="song" src="song.mp3" preload="none" loop></audio>
+  <button id="music" class="round" type="button" aria-label="Play music" aria-pressed="false" title="Play music" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
+      <path d="M9 17.7V6l11-2.8v11.5M9 9l11-2.8"/>
+      <ellipse cx="6" cy="18" rx="3" ry="2.3" transform="rotate(-18 6 18)"/>
+      <ellipse cx="17" cy="15" rx="3" ry="2.3" transform="rotate(-18 17 15)"/>
+      <path class="slash" d="M3 3l18 18"/>
+    </svg>
+  </button>
+  <button id="replay" class="round" type="button" aria-label="Read again" title="Read again" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M4 10a8.2 8.2 0 1 1 .9 6.5M3.5 4.5v6h6"/>
+    </svg>
+  </button>
+</body>
+</html>
