@@ -9,7 +9,13 @@ function createGarden(reduced) {
   const water = document.querySelector('#water');
   const canvas = document.querySelector('#atmosphere');
   const ctx = canvas.getContext('2d');
-  const state = { dark: 0, glint: 0, wind: 0 };
+  const spring = land.querySelector('#spring');
+  const study = land.querySelector('#study');
+  const home = land.querySelector('#home');
+  const hush = land.querySelector('.hush');
+  const flowers = land.querySelector('#bouquet');
+  const state = { glint: 0, wind: 0, crossing: 1 };
+  let world = '', bloom, bloomTime;
   const cursor = { x: 0, y: 0 };
   let lake, bouquet, frame, width, height;
   let scene = '', since = 0, last = 0;
@@ -72,7 +78,7 @@ function createGarden(reduced) {
 
   function scatterInk(thought, duration) {
     const box = thought.getBoundingClientRect();
-    const night = thought.classList.contains('night');
+    const night = ['stars', 'study'].includes(thought.dataset.world);
     const now = performance.now() / 1000;
     for (let i = 0; i < 8; i++) {
       const u = (i + Math.random()) / 8;
@@ -97,7 +103,7 @@ function createGarden(reduced) {
       y: baseline + Math.min(26, height * .029),
       reach: Math.min(box.width * .46, height * .32),
       rise: Math.min(68, height * .085),
-      night: thought.classList.contains('night'),
+      night: ['stars', 'study'].includes(thought.dataset.world),
     };
   }
 
@@ -209,32 +215,123 @@ function createGarden(reduced) {
     }
   }
 
+  function rain(time) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(width * .05, 0, width * .9, height * .61);
+    ctx.clip();
+    ctx.strokeStyle = '#fbe4fd45';
+    ctx.lineWidth = .8;
+    ctx.beginPath();
+    for (let i = 0; i < 112; i++) {
+      const y = ((time * (.32 + .04 * (i % 7)) + i * .617) % 1) * height * .67;
+      const x = width * ((i * .319) % 1) - y * .12;
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - 1.4, y + 9 + i % 9);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  const folds = [
+    ['#ae745c', new Path2D('M-28 -6L42 0L-15 24Z')],
+    ['#ffdfb8', new Path2D('M-15 24L42 0L-11 6Z')],
+    ['#fffbec', new Path2D('M-42 -24L42 0L-22 -2ZM-33 11L42 0L-11 5Z')],
+  ];
+  const crease = new Path2D('M-42 -24L42 0L-33 11');
+  function plane(x, y, pitch, size) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(pitch);
+    ctx.scale(size, size);
+    for (const [color, face] of folds) {
+      ctx.fillStyle = color;
+      ctx.fill(face);
+    }
+    ctx.strokeStyle = '#ceaa90';
+    ctx.lineWidth = .5;
+    ctx.stroke(crease);
+    ctx.restore();
+  }
+
+  function passage(p) {
+    const strength = Math.sin(Math.PI * p);
+    const unit = Math.min(width, height);
+    if (world === 'spring') {
+      const x = width * (.43 + .3 * Math.sin(p * 6) + .44 * p);
+      const y = height * (.66 - p * .61 + .09 * Math.sin(p * 7));
+      glow(x, y, unit * (.07 + .22 * strength), strength);
+      butterfly(x, y, .7 * Math.cos(6 * p), p * 34, strength * unit / 135);
+    } else if (world === 'lake') {
+      for (let i = 0; i < 85; i++) {
+        const phase = (i * .618) % 1;
+        const x = width * (phase * 1.2 - .1 + (p - .5) * 1.38);
+        const y = height * ((i * .271) % 1 + .18 * Math.sin(p * 5 + i));
+        ctx.globalAlpha = strength;
+        drawPetal(x, y, i + p * 9, (.32 + phase * 1.6) * strength * unit / 380);
+      }
+      ctx.globalAlpha = 1;
+    } else if (world === 'study') {
+      const x = width * .47, y = height * .77;
+      if (p < .25) drawPetal(x, y - (.25 - p) * height, 13 * p, 1.22);
+      for (let i = 0; i < 4; i++) {
+        const radius = Math.max(0, p - .22 - .034 * i) ** 1.6 * Math.hypot(width, height) * 2.5;
+        if (!radius) continue;
+        ctx.beginPath();
+        ctx.ellipse(x, y, radius, radius * (.22 + .74 * p), 0, 0, 2 * Math.PI);
+        ctx.strokeStyle = `rgba(255,238,205,${.58 * strength})`;
+        ctx.lineWidth = 2.5 - .46 * i;
+        ctx.stroke();
+      }
+    } else if (world === 'home') {
+      const x = width * (.41 + .62 * p + .18 * Math.sin(p * 5.8));
+      const y = height * (.86 - .92 * p - .08 * Math.sin(p * 7));
+      glow(x, y, unit * .23, strength * .82);
+      plane(x, y, -.85 + .52 * Math.cos(p * 7), strength * unit / 310);
+    } else if (world === 'stars') {
+      const x = width * (.06 + .87 * p);
+      const y = height * (.55 - .54 * p + .13 * p * p);
+      for (let i = 1; i < 48; i++) {
+        glow(x - i * width * .007, y + i * height * .0037, 8 - i * .13, strength * (1 - i / 48));
+      }
+      glow(x, y, unit * .12, strength);
+    }
+  }
+
   function paint(now) {
+    if (world === 'real' && state.crossing === 1) {
+      ctx.clearRect(0, 0, width, height);
+      return;
+    }
     if (!reduced.matches) frame = requestAnimationFrame(paint);
     if (now - last < 32) return;
     last = now;
     const t = now / 1000, age = t - since;
     ctx.clearRect(0, 0, width, height);
     if (reduced.matches) return;
-    lake.draw(t, state.dark, state.glint);
-    bough.style.translate = `${cursor.x * 12 + 4 * Math.sin(t * .64)}px ${cursor.y * 5}px`;
-    bough.style.rotate = `${.52 * Math.sin(t * .61) + state.wind * .38}deg`;
-    grass.style.translate = `${cursor.x * 9 + Math.sin(t * .83) * 3}px 0`;
+    if (world === 'lake' || world === 'stars') {
+      lake.draw(t, world === 'stars' ? 1 : 0, state.glint);
+      bough.style.translate = `${cursor.x * 12 + 4 * Math.sin(t * .64)}px ${cursor.y * 5}px`;
+      bough.style.rotate = `${.52 * Math.sin(t * .61) + state.wind * .38}deg`;
+      grass.style.translate = `${cursor.x * 9 + Math.sin(t * .83) * 3}px 0`;
+    }
+    if (world === 'study' && state.crossing > .6) rain(t);
+    if (state.crossing < 1) passage(state.crossing);
     if (particles.length) drift(t);
     if (guideLight) sweep(t);
     for (const dot of sparks) {
-      const light = (.5 + .49 * Math.sin(t * 1.35 + dot.phase)) * (state.dark * .74 + state.glint * .51);
+      const light = (.5 + .49 * Math.sin(t * 1.35 + dot.phase)) * state.glint;
       if (light < .02) continue;
       const x = dot.x * width + 18 * Math.sin(t * .65 + dot.phase);
       const y = height * (.72 + dot.y * .24) + 19 * Math.sin(t + dot.phase);
       glow(x, y, 4 + 10 * dot.y, Math.min(1, light));
     }
-    if (scene === 'laugh' || scene === 'sweet') {
+    if (scene === 'laugh' || scene === 'sweet' || (world === 'spring' && state.crossing === 1)) {
       for (let i = 0; i < 2; i++) {
-        const phase = age + i * 3;
+        const phase = t + i * 3;
         const x = (.5 + .34 * Math.sin(phase * .71)) * width;
         const y = (.61 + .09 * Math.cos(phase * 2.14) + .041 * Math.sin(phase * 4.15)) * height;
-        butterfly(x, y, .84 * Math.cos(phase * .71), phase * 10, Math.min(width / 550, 1.1) * Math.min(age * 1.5, 1));
+        butterfly(x, y, .84 * Math.cos(phase * .71), phase * 10, Math.min(width / 550, 1.1));
       }
     }
     if (scene === 'stubborn' || (scene === 'sweet' && age < 1.35)) {
@@ -242,13 +339,13 @@ function createGarden(reduced) {
       drawPetal(width * (.51 + escape * .5) + 23 * Math.sin(t * 2), height * (.53 - escape * .36),
         .6 * Math.cos(t * 2.3) + escape * 6, 1.64);
     }
-    if (scene === 'ending') fireworks(age);
+    if (bloom && world === 'stars') fireworks(t - bloomTime);
   }
 
   function pointer(event) {
-    if (reduced.matches) return;
+    if (reduced.matches || world === 'real') return;
     const x = event.clientX, y = event.clientY;
-    if (scene === 'ending') bouquet.look(1 - 2 * x / innerWidth);
+    if (bloom && world === 'stars') bouquet.look(1 - 2 * x / innerWidth);
     gsap.to(cursor, { x: 1 - x * 2 / innerWidth, y: 1 - y * 2 / innerHeight, duration: .9, overwrite: true });
     if (event.type === 'pointermove') return;
     for (const item of air.querySelectorAll('.petal')) {
@@ -276,14 +373,11 @@ function createGarden(reduced) {
     land.hidden = false;
     scene = 'enter';
     since = performance.now() / 1000;
-    bouquet = growBouquet(document.querySelector('#bouquet'), reduced);
+    bouquet = growBouquet(flowers, reduced);
     water.hidden = reduced.matches;
     if (!reduced.matches) lake ??= createLake(water, document.querySelector('#dusk'), night);
     resize();
-    if (reduced.matches) {
-      land.style.opacity = 1;
-      return;
-    }
+    if (reduced.matches) return;
     scatterPaper(note.getBoundingClientRect());
     frame = requestAnimationFrame(paint);
     const dissolve = { p: -10 };
@@ -291,57 +385,92 @@ function createGarden(reduced) {
     sequence.to(dissolve, { p: 115, duration: 1.33, ease: 'none', onUpdate() {
       note.style.maskImage = `linear-gradient(148deg, transparent ${dissolve.p - 9}%, black ${dissolve.p + 9}%)`;
     } }, 0);
-    sequence.to(cover, { scale: 1.48, duration: 2.25, ease: 'power2.inOut' }, 0);
-    sequence.to(land, { opacity: 1, duration: 1.5, ease: 'sine.inOut' }, .47);
-    sequence.from(vista, { scale: 1.19, duration: 2.4, ease: 'power2.out' }, .1);
-    sequence.from(bough, { yPercent: -26, scale: 1.19, duration: 1.9, ease: 'power2.out' }, .42);
-    sequence.from(grass, { yPercent: 27, duration: 1.7, ease: 'sine.out' }, .57);
+    sequence.to(cover, { scale: 1.12, duration: 1.62, ease: 'power2.inOut' }, 0);
     await sequence;
+  }
+
+  function travel(destination) {
+    world = destination;
+    if (world === 'garden') return 0;
+    const seconds = world === 'real' ? 3.1 : 2.75;
+    const path = gsap.timeline({ defaults: { duration: seconds, ease: 'sine.inOut' } });
+    state.crossing = 0;
+    path.to(state, { crossing: 1, ease: 'none' }, 0);
+    if (world === 'spring') {
+      gsap.set(spring, { opacity: 1, scale: 1.22 });
+      path.to(cover, { scale: 1.64 }, 0)
+        .to(land, { opacity: 1, duration: 1.48 }, .57)
+        .to(spring, { scale: 1.03 }, 0);
+    } else if (world === 'lake') {
+      path.to(spring, { scale: 1.26, xPercent: 8, opacity: 0, duration: 1.5 }, .45)
+        .fromTo(vista, { scale: 1.25 }, { scale: 1.05 }, 0)
+        .fromTo(bough, { yPercent: -56 }, { yPercent: -9 }, 0);
+    } else if (world === 'study') {
+      path.to(vista, { scale: 1.64, yPercent: -18, duration: 1.9 }, .4)
+        .to(flowers, { opacity: 0, duration: .95 }, .5)
+        .fromTo(study, { scale: 1.16, clipPath: 'circle(0% at 47% 77%)' },
+          { scale: 1, opacity: 1, clipPath: 'circle(123% at 47% 77%)', duration: 2 }, .68);
+    } else if (world === 'home') {
+      path.to(study, { scale: 1.52, yPercent: 11 }, 0)
+        .fromTo(home, { scale: 1.31, yPercent: 13 }, { opacity: 1, scale: 1, yPercent: 0, duration: 2.1 }, .55)
+        .set(study, { opacity: 0 }, seconds);
+    } else if (world === 'stars') {
+      gsap.set(night, { opacity: 1 });
+      gsap.set([bough, grass], { filter: 'brightness(.52) hue-rotate(-18deg)' });
+      path.to(home, { scale: 1.35, yPercent: 17, opacity: 0, duration: 1.9 }, .32)
+        .fromTo(vista, { scale: 1.47, yPercent: -16 }, { scale: 1.08, yPercent: 0 }, 0)
+        .to(flowers, { opacity: 1, duration: 1.4 }, 1.2);
+    } else {
+      path.to([flowers, air], { opacity: 0, duration: 1.92 }, 0)
+        .to(hush, { opacity: 1 }, 0);
+    }
+    if (reduced.matches) path.progress(1);
+    return seconds - .52;
   }
 
   function visit(beat) {
     scene = beat.scene;
     since = performance.now() / 1000;
-    const dark = ['midnight', 'wish', 'forever', 'ending'].includes(scene) ? 1 : 0;
-    const quiet = ['still', 'university', 'sorry', 'regret', 'promise', 'beside'].includes(scene);
-    const intimate = scene === 'pause' || scene === 'choose';
-    const glint = scene === 'eyes' || scene === 'always' ? 1.6 : (beat.flower !== undefined ? .87 : 0);
-    const drift = ['laugh', 'stubborn', 'sweet'].includes(scene) ? 1 : 0;
-    const duration = reduced.matches ? 0 : (scene === 'midnight' ? 2.6 : 1.8);
+    let delay = beat.world ? travel(beat.world) : 0;
+    const duration = reduced.matches ? 0 : 1.8;
     const tween = { duration, ease: 'sine.inOut', overwrite: 'auto' };
-    gsap.to(state, { ...tween, dark, glint, wind: drift });
-    gsap.to(night, { ...tween, opacity: dark });
-    gsap.to(air, { ...tween, opacity: quiet || intimate ? .2 : dark ? .36 : .74 });
-    gsap.to([grass, bough], { ...tween, filter: dark ? 'brightness(.47) hue-rotate(-18deg)' : 'brightness(1) hue-rotate(0deg)' });
-    const finale = scene === 'ending';
-    const zoom = intimate ? 1.24 : quiet ? 1.09 : 1.04 + drift * .08;
-    // Lift the moon clear of the greeting as the flowers gather.
-    const scale = finale ? 1.28 : reduced.matches ? 1 : zoom;
-    gsap.to(vista, { ...tween, scale, xPercent: !reduced.matches && drift ? (scene === 'laugh' ? 3 : -3) : 0,
-      filter: intimate ? 'blur(3px)' : 'none' });
-    gsap.to(bough, { ...tween, yPercent: finale ? -54 : -9 - 10 * drift, scale: zoom + .04 });
-    gsap.to(grass, { ...tween, yPercent: drift * 5, scale: zoom + .03 });
-    if (beat.flower !== undefined) bouquet.reveal(beat.flower);
+    const drift = ['laugh', 'stubborn', 'sweet'].includes(scene);
+    const glint = world === 'stars' || scene === 'eyes' ? .84 : world === 'home' || beat.flower !== undefined ? .47 : 0;
+    gsap.to(state, { ...tween, glint, wind: drift ? 1 : 0 });
+    if (beat.world && world !== 'real') {
+      gsap.to(air, { ...tween, opacity: world === 'study' ? 0 : world === 'stars' ? .25 : .76 });
+    }
+    if (beat.flower !== undefined) {
+      bouquet.reveal(beat.flower);
+      gsap.to(vista, { ...tween, scale: drift ? 1.13 : 1.07,
+        xPercent: !reduced.matches && drift ? (scene === 'laugh' ? 3 : -3) : 0 });
+    }
+    if (scene === 'house') gsap.to(home, { ...tween, scale: 1.07, yPercent: -2 });
+    if (scene === 'bouquet') {
+      bloomTime = since;
+      bloom = bouquet.gather();
+      gsap.to(vista, { ...tween, scale: 1.28 });
+      gsap.to(bough, { ...tween, yPercent: -54 });
+      delay = 2.4;
+    }
+    return delay;
   }
 
-  function finish() {
-    visit({ scene: 'ending' });
-    bouquet.gather();
-  }
   function reset() {
-    scene = '';
+    scene = world = '';
+    bloom = null;
     guideLight = null;
     cancelAnimationFrame(frame);
     particles.length = 0;
     ctx.clearRect(0, 0, width, height);
     bouquet.stop();
     bouquet = null;
-    const layers = [vista, cover, bough, grass, night, air, land];
+    const layers = [vista, cover, bough, grass, night, air, land, spring, study, home, hush, flowers];
     gsap.killTweensOf([...layers, state]);
     gsap.set(layers, { clearProps: 'all' });
-    Object.assign(state, { dark: 0, glint: 0, wind: 0 });
+    Object.assign(state, { glint: 0, wind: 0, crossing: 1 });
     document.querySelector('article').style.maskImage = '';
     land.hidden = true;
   }
-  return { enter, visit, scatterInk, guide, finish, reset };
+  return { enter, visit, scatterInk, guide, reset, get bloom() { return bloom; } };
 }

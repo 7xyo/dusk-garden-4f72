@@ -1,23 +1,48 @@
-// Each tap advances one thought, never a timer or the soundtrack.
+// A world change belongs to the first thought in each chapter. No timer
+// or song cue advances the reader to the next line.
 const moments = [
-  { scene: 'still', script: 'Before this year ends…' },
-  { scene: 'university', text: 'It’s our last year at university, and I know how hard these exams have been on you.' },
-  { scene: 'sorry', text: 'Some days, instead of making things a little easier for you, I made them harder.', script: 'I’m sorry, my love.' },
-  { scene: 'regret', text: 'When I hurt you, I keep wishing I could go back just a minute and choose my words more carefully.' },
-  { scene: 'promise', text: 'I can’t go back. But I can listen before I answer, admit when I’m wrong, and make it right.' },
-  { scene: 'beside', text: 'If you want me to quiz you, I will. If you just want quiet while you study, I’ll sit beside you.' },
-  { scene: 'always', text: 'Through every exam, and long after the last one…', script: 'I’m always with you, manar.' },
-  { scene: 'tease', text: 'Even when you look at me with that little smile and go…', script: '“You’re my brotherrr.”' },
-  { scene: 'smile', text: 'It stings a tiny bit. But here I am, smiling just thinking about the way you say it.' },
-  { scene: 'eyes', text: 'I can always tell when you’re about to smile.', script: 'Your eyes give you away.', flower: 5 },
-  { scene: 'laugh', script: 'And that laugh…', text: 'I’d tease you right back just to hear it again.', flower: 4 },
-  { scene: 'stubborn', text: 'I even love how stubborn you can be.', script: 'Yes, even then.', flower: 3 },
-  { scene: 'sweet', text: 'And how sweet you get when you want me to spoil you a little.', flower: 6 },
-  { scene: 'pause', text: 'But even if I couldn’t name a single reason…' },
-  { scene: 'choose', text: 'I’d still choose you,', script: 'manar', flower: 2 },
-  { scene: 'midnight', text: 'A new year is almost here. And I have just one wish.' },
-  { scene: 'wish', text: 'To see that smile of yours every day for the rest of my life.' },
+  { world: 'garden', scene: 'surprise', script: 'Good.', text: 'Because I wasn’t finished yet.' },
+
+  { world: 'spring', scene: 'before', script: 'Now, before you say anything…' },
+  { scene: 'tease', text: 'No, I’m not your brother.' },
+  { scene: 'joke', text: 'Brothers don’t spend this much time building entire gardens for you.' },
+  { scene: 'flowers', script: 'Nice try, manar.', text: 'You’re still getting flowers.' },
+
+  { world: 'lake', scene: 'admire', script: 'You know what I love about you?' },
+  { scene: 'eyes', script: 'Those eyes of yours.', flower: 5 },
+  { scene: 'smile', text: 'That smile I could spend a lifetime looking at.', flower: 4 },
+  { scene: 'laugh', text: 'That laugh I’d happily embarrass myself just to hear.', flower: 3 },
+  { scene: 'stubborn', text: 'Your stubbornness…', script: 'Okay, maybe not always.', flower: 6 },
+  { scene: 'sweet', text: 'And that adorable way you act when you want me to spoil you.', script: 'As if you even need to ask.', flower: 2 },
+
+  { world: 'study', scene: 'university', script: 'It’s our last year at university.' },
+  { scene: 'exams', text: 'Between exams, sleepless nights, and everything we’re working toward…' },
+  { scene: 'remember', text: 'I just want you to remember something.' },
+  { scene: 'proud', script: 'I’m proud of you.' },
+  { scene: 'effort', text: 'Not just for what you achieve, but for how hard you try.' },
+  { scene: 'beside', text: 'And whatever comes next,', script: 'you’ve got me.' },
+
+  { world: 'home', scene: 'future', text: 'Sometimes I catch myself thinking about our future.' },
+  { scene: 'house', script: 'Our little home.' },
+  { scene: 'trips', text: 'Late-night conversations.', script: 'Random trips.' },
+  { scene: 'dinner', text: 'Arguing over what to have for dinner.' },
+  { scene: 'wife', text: 'And me still flirting with you, even when you’re already my wife.' },
+  { scene: 'especially', script: 'Especially when you’re my wife.' },
+
+  { world: 'stars', scene: 'name', script: 'manar,' },
+  { scene: 'often', text: 'I know I tell you I love you all the time.' },
+  { scene: 'million', text: 'And I’ll probably tell you a million times more.' },
+  { scene: 'today', text: 'But today, I wanted to say it a little differently.' },
+  { scene: 'fade', text: 'These flowers in your hands will eventually fade.' },
+  { scene: 'gift', script: 'So I made you a garden that never will.' },
+  { scene: 'bouquet', script: 'Happy New Year, manar.' },
+  { scene: 'toast', text: 'Here’s to another year of us, and a lifetime still to come.' },
   { scene: 'forever', script: 'I love you, forever.' },
+
+  { world: 'real', scene: 'wait', script: 'Wait…', text: 'There’s one more world.' },
+  { scene: 'favorite', script: 'My favorite one.' },
+  { scene: 'next-to-you', text: 'The one where you’re sitting right next to me.' },
+  { scene: 'look', script: 'Now look at me, manar.' },
 ];
 
 const main = document.querySelector('main');
@@ -27,7 +52,6 @@ const front = document.querySelector('.pocket-front');
 const letter = document.querySelector('article');
 const message = letter.querySelector('.message');
 const words = document.querySelector('#words');
-const ending = document.querySelector('.ending');
 const replay = document.querySelector('#replay');
 const air = document.querySelector('.air');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -138,7 +162,8 @@ function drawHeart() {
 function compose(beat) {
   const thought = document.createElement('div');
   thought.className = 'thought';
-  if (['midnight', 'wish', 'forever'].includes(beat.scene)) thought.classList.add('night');
+  thought.dataset.world = main.dataset.world;
+  thought.dataset.line = beat.scene;
   if (beat.text) {
     const body = document.createElement('p');
     for (const word of beat.text.split(' ')) {
@@ -153,21 +178,18 @@ function compose(beat) {
     const ink = document.createElement('p');
     ink.className = 'script';
     if (!beat.text) ink.classList.add('solo');
-    if (beat.scene === 'choose') ink.classList.add('name');
-    if (beat.scene === 'tease') ink.classList.add('quote');
-    if (beat.scene === 'always') ink.classList.add('assurance');
     ink.textContent = beat.script;
-    if (beat.scene === 'laugh') thought.prepend(ink);
+    if (['surprise', 'flowers', 'wait'].includes(beat.scene)) thought.prepend(ink);
     else thought.append(ink);
   }
-  if (['sorry', 'choose', 'forever'].includes(beat.scene)) {
+  if (['beside', 'especially', 'look'].includes(beat.scene)) {
     thought.append(document.querySelector('#ink-trail').content.cloneNode(true));
   }
   return thought;
 }
 
 function release(sequence, thought, duration) {
-  garden.scatterInk(thought, duration);
+  if (thought.dataset.world !== 'real') garden.scatterInk(thought, duration);
   sequence.fromTo(thought, { filter: 'blur(0px)' }, {
     opacity: 0, y: '-.74em', scale: .975, filter: 'blur(3px)',
     duration, ease: 'sine.inOut', onComplete: () => thought.remove(),
@@ -178,26 +200,27 @@ let reveal;
 
 async function tell(beat) {
   const previous = words.firstElementChild;
+  if (beat.world) main.dataset.world = beat.world;
+  const arrival = garden.visit(beat);
+  if (beat.world === 'real') quietSong();
   const next = compose(beat);
-  garden.visit(beat);
   words.hidden = false;
   if (reduced.matches) {
     words.replaceChildren(next);
     return;
   }
 
-  // Both thoughts share a center while the breeze carries the old words away.
   const sequence = gsap.timeline();
-  const playful = ['tease', 'smile', 'laugh', 'stubborn', 'sweet'].includes(beat.scene);
-  const midnight = beat.scene === 'midnight';
-  const duration = midnight ? 1.76 : playful ? .8 : 1.04;
+  const playful = main.dataset.world === 'spring' || ['laugh', 'stubborn', 'dinner'].includes(beat.scene);
+  const duration = arrival ? 1.1 : playful ? .8 : 1.04;
   if (previous) {
     previous.setAttribute('aria-hidden', 'true');
     release(sequence, previous, duration);
   }
   words.append(next);
-  let start = previous ? duration * (midnight ? .74 : .56) : 0;
-  garden.guide(next, start, playful);
+  let start = arrival || (previous ? duration * .56 : 0);
+  if (beat.scene === 'look') start += .75;
+  if (main.dataset.world !== 'real' && !garden.bloom) garden.guide(next, start, playful);
   for (const line of next.children) {
     if (line.classList.contains('ink-trail')) {
       const path = line.querySelector('path');
@@ -228,7 +251,8 @@ async function tell(beat) {
     }
     start = sequence.duration() - .38;
   }
-  reveal = sequence;
+  // Do not let an extra tap rush the ink ahead of a world transition.
+  sequence.call(() => { reveal = sequence; }, [], arrival);
   await sequence;
   reveal = null;
 }
@@ -259,32 +283,27 @@ advance.addEventListener('click', async () => {
       letter.hidden = true;
       main.dataset.scene = 'story';
     }
-    await tell(moments[++moment]);
-    advance.setAttribute('aria-label', moment === moments.length - 1 ? 'Reveal flowers' : 'Next line');
-  } else {
-    if (motion) {
-      const farewell = gsap.timeline();
-      release(farewell, words.firstElementChild, 1.15);
-      await farewell;
+    const beat = moments[++moment];
+    await tell(beat);
+    if (beat.scene === 'forever') await garden.bloom;
+    if (moment === moments.length - 1) {
+      main.dataset.scene = 'ending';
+      advance.hidden = true;
+      replay.hidden = false;
+      replay.focus({ preventScroll: true });
     } else {
-      words.replaceChildren();
+      advance.setAttribute('aria-label', moments[moment + 1].scene === 'bouquet' ? 'Reveal flowers' : 'Next line');
     }
-    main.dataset.scene = 'ending';
-    advance.hidden = words.hidden = true;
-    ending.hidden = false;
-    garden.finish();
-    if (motion) gsap.from(ending.querySelector('h2'), { opacity: 0, duration: 2.5, y: 20, delay: .35 });
-    replay.hidden = false;
-    replay.focus({ preventScroll: true });
   }
   transitioning = false;
 });
 
 replay.addEventListener('click', () => {
   garden.reset();
-  gsap.killTweensOf(ending.querySelector('h2'));
-  gsap.set(ending.querySelector('h2'), { clearProps: 'all' });
-  ending.hidden = replay.hidden = true;
+  restoreSong();
+  words.replaceChildren();
+  words.hidden = replay.hidden = true;
+  delete main.dataset.world;
   moment = -1;
   main.dataset.scene = 'invitation';
   advance.setAttribute('aria-label', 'Open letter');

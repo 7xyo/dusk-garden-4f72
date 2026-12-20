@@ -31,4 +31,13 @@ function startSong() {
   playSong();
 }
 
+function quietSong() {
+  if (!song.error) gsap.to(song, { volume: .14, duration: 3.6, ease: 'sine.inOut' });
+}
+
+function restoreSong() {
+  gsap.killTweensOf(song);
+  song.volume = 1;
+}
+
 music.addEventListener('click', () => song.paused ? playSong() : song.pause());

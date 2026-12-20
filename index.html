@@ -45,6 +45,22 @@
       <source media="(max-aspect-ratio: 5/4)" srcset="art/grass-square.webp">
       <img id="grass" src="art/grass-garden.webp" alt="">
     </picture>
+    <picture>
+      <source media="(max-aspect-ratio: 7/10)" srcset="art/spring-portrait.webp">
+      <source media="(max-aspect-ratio: 5/4)" srcset="art/spring-square.webp">
+      <img class="world" id="spring" src="art/spring-garden.webp" alt="">
+    </picture>
+    <picture>
+      <source media="(max-aspect-ratio: 7/10)" srcset="art/study-portrait.webp">
+      <source media="(max-aspect-ratio: 5/4)" srcset="art/study-square.webp">
+      <img class="world" id="study" src="art/study-garden.webp" fetchpriority="low" alt="">
+    </picture>
+    <picture>
+      <source media="(max-aspect-ratio: 7/10)" srcset="art/home-portrait.webp">
+      <source media="(max-aspect-ratio: 5/4)" srcset="art/home-square.webp">
+      <img class="world" id="home" src="art/home-garden.webp" fetchpriority="low" alt="">
+    </picture>
+    <div class="hush"></div>
     <canvas id="bouquet"></canvas>
   </div>
   <div class="air" aria-hidden="true"></div>
@@ -76,7 +92,7 @@
     <article hidden aria-live="polite">
       <div class="message">
         <h2>Hey, manar…</h2>
-        <p>I made something for you.</p>
+        <p>Enjoying your flowers?</p>
         <svg class="heart" viewBox="0 0 90 54" aria-hidden="true">
           <path d="M4 39Q23 37 43 45C-5 5 33 -10 46 22C64 -10 93 10 45 47Q63 33 86 35"/>
         </svg>
@@ -89,9 +105,6 @@
       </svg>
     </template>
     <button id="advance" type="button" aria-label="Open letter"></button>
-    <section class="ending" hidden aria-live="polite">
-      <h2>Happy New Year<span>manar</span></h2>
-    </section>
   </main>
   <audio id="song" src="song.mp3" preload="none" loop></audio>
   <button id="music" class="round" type="button" aria-label="Play music" aria-pressed="false" title="Play music" hidden>

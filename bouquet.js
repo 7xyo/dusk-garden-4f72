@@ -233,6 +233,7 @@ function growBouquet(canvas, reduced) {
   }
 
   let gathering = Infinity;
+  let onBloom;
   let request, previous = -Infinity;
   function resize() {
     width = canvas.clientWidth;
@@ -302,6 +303,10 @@ function growBouquet(canvas, reduced) {
     tie(ease((end - 9.5) / 4.1));
     ctx.restore();
     if (changing && !reduced.matches) request = requestAnimationFrame(paint);
+    else if (onBloom) {
+      onBloom();
+      onBloom = null;
+    }
   }
 
   function redraw() {
@@ -322,7 +327,10 @@ function growBouquet(canvas, reduced) {
       flowers[0].start = gathering + .6;
       flowers[1].start = gathering + 1.25;
       flowers[7].start = gathering + 2.7;
-      redraw();
+      return new Promise(resolve => {
+        onBloom = resolve;
+        redraw();
+      });
     },
     look(x) {
       if (reduced.matches || gathering === Infinity) return;
