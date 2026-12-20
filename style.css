@@ -232,6 +232,20 @@ article::before {
 .thought:is([data-line="bouquet"], [data-line="toast"], [data-line="forever"]) { top: -29%; }
 .thought[data-line="toast"] { font-size: .91em; }
 .thought[data-line="bouquet"] .script { font-size: min(2.12em, 11.2vw); }
+/* The stars world is bright purple and pink behind the text. Back every
+   thought with a soft dark halo so the cream lettering stays readable. */
+.thought[data-world="stars"] { text-shadow: 0 1px 2px rgba(20, 8, 34, .9), 0 2px 7px rgba(20, 8, 34, .72), 0 0 18px rgba(20, 8, 34, .45); }
+.thought[data-world="stars"]::before {
+  content: '';
+  position: absolute;
+  inset: -58% -30%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(24, 10, 42, .4), rgba(24, 10, 42, 0) 72%);
+  filter: blur(14px);
+  pointer-events: none;
+}
+.thought[data-line="name"] .script { text-shadow: 0 1px 3px rgba(20, 8, 34, .95), 0 2px 9px rgba(20, 8, 34, .8), 0 0 20px rgba(20, 8, 34, .5); }
 .thought[data-line="sweet"] .script { font-size: 1.52em; }
 .thought[data-line="sweet"] .script { font-size: 1.52em; text-shadow: 0 1px 9px #fff9ec, 0 3px 18px #fff9ec, 0 4px 4px #ffe9d6; }
 .ink-trail {

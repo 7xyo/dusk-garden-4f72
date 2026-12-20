@@ -190,9 +190,9 @@ function compose(beat) {
 
 function release(sequence, thought, duration) {
   if (thought.dataset.world !== 'real') garden.scatterInk(thought, duration);
-  sequence.fromTo(thought, { filter: 'blur(0px)' }, {
+  sequence.to(thought, {
     opacity: 0, y: '-.74em', scale: .975, filter: 'blur(3px)',
-    duration, ease: 'sine.inOut', onComplete: () => thought.remove(),
+    duration: Math.max(.55, duration * .7), ease: 'sine.inOut', onComplete: () => thought.remove(),
   }, 0);
 }
 
@@ -219,7 +219,6 @@ async function tell(beat) {
   }
   words.append(next);
   let start = arrival || (previous ? duration * .56 : 0);
-  if (beat.scene === 'look') start += .75;
   if (main.dataset.world !== 'real' && !garden.bloom) garden.guide(next, start, playful);
   for (const line of next.children) {
     if (line.classList.contains('ink-trail')) {

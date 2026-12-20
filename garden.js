@@ -334,12 +334,12 @@ function createGarden(reduced) {
         butterfly(x, y, .84 * Math.cos(phase * .71), phase * 10, Math.min(width / 550, 1.1));
       }
     }
+    if (bloom && world === 'stars') fireworks(t - bloomTime);
     if (scene === 'stubborn' || (scene === 'sweet' && age < 1.35)) {
       const escape = scene === 'sweet' ? age : 0;
       drawPetal(width * (.51 + escape * .5) + 23 * Math.sin(t * 2), height * (.53 - escape * .36),
         .6 * Math.cos(t * 2.3) + escape * 6, 1.64);
     }
-    if (bloom && world === 'stars') fireworks(t - bloomTime);
   }
 
   function pointer(event) {
@@ -432,7 +432,7 @@ function createGarden(reduced) {
         .to(home, { opacity: 1, scale: 1, xPercent: 0, yPercent: 0, ...entry }, .3)
         .set(study, { opacity: 0 }, seconds);
     } else if (world === 'stars') {
-      gsap.set(vista, { scale: 1.3, xPercent: -7, yPercent: 0 });
+      gsap.set(vista, { opacity: 1, scale: 1.3, xPercent: -7, yPercent: 0 });
       gsap.set(night, { opacity: 0 });
       gsap.set([bough, grass], { filter: 'brightness(.52) hue-rotate(-18deg)' });
       path.to(home, { scale: 1.18, xPercent: 6, opacity: 0, ...ghost }, .15)
