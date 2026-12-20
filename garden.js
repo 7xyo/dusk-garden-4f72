@@ -390,39 +390,59 @@ function createGarden(reduced) {
   }
 
   function travel(destination) {
+    // Start every journey from the settled state of the current world,
+    // then hand the screen over gradually: the outgoing layer drifts
+    // and keeps a short ghost while the incoming one slides beneath.
+    const previous = world;
     world = destination;
     if (world === 'garden') return 0;
-    const seconds = world === 'real' ? 3.1 : 2.75;
-    const path = gsap.timeline({ defaults: { duration: seconds, ease: 'sine.inOut' } });
+    const seconds = world === 'real' ? 4.6 : 3.9;
+    const entry = { duration: seconds * .9, ease: 'sine.inOut' };
+    const ghost = { duration: seconds * 1.12, ease: 'sine.inOut' };
+    const path = gsap.timeline();
     state.crossing = 0;
-    path.to(state, { crossing: 1, ease: 'none' }, 0);
+    path.to(state, { crossing: 1, duration: seconds, ease: 'none' }, 0);
+
     if (world === 'spring') {
-      gsap.set(spring, { opacity: 1, scale: 1.22 });
-      path.to(cover, { scale: 1.64 }, 0)
-        .to(land, { opacity: 1, duration: 1.48 }, .57)
-        .to(spring, { scale: 1.03 }, 0);
+      // The cover scene stays warm; the new bridge slides in beneath.
+      gsap.set(cover, { opacity: 1, scale: 1.12, xPercent: 0, yPercent: 0 });
+      gsap.set(spring, { opacity: 0, scale: 1.16, xPercent: -5, yPercent: 1 });
+      gsap.set(land, { opacity: 0 });
+      path.to(land, { opacity: 1, duration: 1.5, ease: 'sine.inOut' }, .2)
+        .to(spring, { opacity: 1, scale: 1, xPercent: 0, yPercent: 0, ...entry }, 0)
+        .to(cover, { opacity: 0, scale: 1.5, ...ghost }, .5);
     } else if (world === 'lake') {
-      path.to(spring, { scale: 1.26, xPercent: 8, opacity: 0, duration: 1.5 }, .45)
-        .fromTo(vista, { scale: 1.25 }, { scale: 1.05 }, 0)
-        .fromTo(bough, { yPercent: -56 }, { yPercent: -9 }, 0);
+      // The vista is already settled at scale 1 in the stack behind.
+      gsap.set(spring, { opacity: 1, scale: 1, xPercent: 0, yPercent: 0 });
+      gsap.set(vista, { scale: 1.3, xPercent: -7, yPercent: 0 });
+      gsap.set(bough, { yPercent: -52 });
+      path.to(spring, { scale: 1.13, xPercent: 6, opacity: 0, ...ghost }, .35)
+        .to(vista, { scale: 1, xPercent: 0, ...entry }, 0)
+        .to(bough, { yPercent: -9, ...ghost }, 0);
     } else if (world === 'study') {
-      path.to(vista, { scale: 1.64, yPercent: -18, duration: 1.9 }, .4)
-        .to(flowers, { opacity: 0, duration: .95 }, .5)
-        .fromTo(study, { scale: 1.16, clipPath: 'circle(0% at 47% 77%)' },
-          { scale: 1, opacity: 1, clipPath: 'circle(123% at 47% 77%)', duration: 2 }, .68);
+      // The lamp circle opens early, while the lake is still visible.
+      gsap.set(study, { opacity: 0, scale: 1.14, clipPath: 'circle(16% at 47% 77%)' });
+      gsap.set(vista, { scale: 1, xPercent: 0, yPercent: 0 });
+      path.to(vista, { scale: 1.26, yPercent: -9, opacity: 0, ...ghost }, .2)
+        .to(flowers, { opacity: 0, duration: .95 }, .4)
+        .to(study, { scale: 1, opacity: 1, clipPath: 'circle(125% at 47% 77%)', duration: seconds * .92, ease: 'sine.inOut' }, .14);
     } else if (world === 'home') {
-      path.to(study, { scale: 1.52, yPercent: 11 }, 0)
-        .fromTo(home, { scale: 1.31, yPercent: 13 }, { opacity: 1, scale: 1, yPercent: 0, duration: 2.1 }, .55)
+      gsap.set(home, { opacity: 0, scale: 1.15, xPercent: -5, yPercent: 2 });
+      path.to(study, { scale: 1.2, xPercent: 5, opacity: 0, ...ghost }, .15)
+        .to(home, { opacity: 1, scale: 1, xPercent: 0, yPercent: 0, ...entry }, .3)
         .set(study, { opacity: 0 }, seconds);
     } else if (world === 'stars') {
-      gsap.set(night, { opacity: 1 });
+      gsap.set(vista, { scale: 1.3, xPercent: -7, yPercent: 0 });
+      gsap.set(night, { opacity: 0 });
       gsap.set([bough, grass], { filter: 'brightness(.52) hue-rotate(-18deg)' });
-      path.to(home, { scale: 1.35, yPercent: 17, opacity: 0, duration: 1.9 }, .32)
-        .fromTo(vista, { scale: 1.47, yPercent: -16 }, { scale: 1.08, yPercent: 0 }, 0)
-        .to(flowers, { opacity: 1, duration: 1.4 }, 1.2);
+      path.to(home, { scale: 1.18, xPercent: 6, opacity: 0, ...ghost }, .15)
+        .to(vista, { scale: 1, xPercent: 0, ...entry }, 0)
+        .to(night, { opacity: 1, duration: seconds * .9, ease: 'sine.inOut' }, 0)
+        .to(flowers, { opacity: 1, duration: 1.3 }, seconds * .4);
     } else {
-      path.to([flowers, air], { opacity: 0, duration: 1.92 }, 0)
-        .to(hush, { opacity: 1 }, 0);
+      gsap.set(hush, { opacity: 0 });
+      path.to([flowers, air], { opacity: 0, duration: 1.6 }, 0)
+        .to(hush, { opacity: 1, duration: 2.3, ease: 'sine.inOut' }, .3);
     }
     if (reduced.matches) path.progress(1);
     return seconds - .52;
@@ -442,15 +462,15 @@ function createGarden(reduced) {
     }
     if (beat.flower !== undefined) {
       bouquet.reveal(beat.flower);
-      gsap.to(vista, { ...tween, scale: drift ? 1.13 : 1.07,
+      if (world === 'lake') gsap.to(vista, { ...tween, scale: drift ? 1.13 : 1.07,
         xPercent: !reduced.matches && drift ? (scene === 'laugh' ? 3 : -3) : 0 });
     }
     if (scene === 'house') gsap.to(home, { ...tween, scale: 1.07, yPercent: -2 });
     if (scene === 'bouquet') {
       bloomTime = since;
       bloom = bouquet.gather();
-      gsap.to(vista, { ...tween, scale: 1.28 });
-      gsap.to(bough, { ...tween, yPercent: -54 });
+      // Hold the vista still while the bouquet gathers; it already rests
+      // at scale 1, so a separate zoom here would fight the arrival.
       delay = 2.4;
     }
     return delay;
@@ -468,6 +488,12 @@ function createGarden(reduced) {
     const layers = [vista, cover, bough, grass, night, air, land, spring, study, home, hush, flowers];
     gsap.killTweensOf([...layers, state]);
     gsap.set(layers, { clearProps: 'all' });
+    gsap.set([spring, study, home], { opacity: 0 });
+    gsap.set(night, { opacity: 0 });
+    gsap.set(hush, { opacity: 0 });
+    gsap.set(bough, { clearProps: 'filter' });
+    gsap.set(grass, { clearProps: 'filter' });
+    gsap.set(cover, { opacity: 1 });
     Object.assign(state, { glint: 0, wind: 0, crossing: 1 });
     document.querySelector('article').style.maskImage = '';
     land.hidden = true;
