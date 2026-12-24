@@ -7,6 +7,11 @@ class Lily {
     this.layer = document.createElement('canvas');
     this.surfaceContext = this.layer.getContext('2d');
     this.vertices = Array.from({ length: 37 * 19 }, () => ({}));
+    this.nightMix = 0;
+  }
+
+  setMood(nightMix) {
+    this.nightMix = Math.max(0, Math.min(1, nightMix));
   }
 
   resize(width, density) {
@@ -206,8 +211,11 @@ class Lily {
       const light = Math.abs(.48 * nx + .69 * ny - .54 * nz) * inv;
       const t = row / rows;
       const rim = 1 - Math.abs(nz) * inv;
-      p.light = color ? .62 + .66 * light : .57 + .43 * light + .095 * Math.sqrt(t)
-        + .12 * rim * rim - .105 * (1 - t) ** 4;
+      const nightRim = this.nightMix * (0.28 * rim * rim + 0.14 * Math.max(0, -ny * inv));
+      p.light = color
+        ? .62 + .66 * light + nightRim * .4
+        : (.57 - this.nightMix * .13) + (.43 + this.nightMix * .08) * light + .095 * Math.sqrt(t)
+          + (.12 + this.nightMix * .16) * rim * rim - .105 * (1 - t) ** 4;
       if (col && row) {
         this.triangle(vertices[i - stride - 1], vertices[i - stride], p, color);
         this.triangle(vertices[i - stride - 1], vertices[i - 1], p, color);
@@ -240,9 +248,10 @@ class Lily {
         const light = l0 + (l1 - l0) * k;
         const i = color ? 0 : 3 * (Math.floor(t0 + (t1 - t0) * k) * 256 + Math.floor(s0 + (s1 - s0) * k));
         const source = color || skin;
-        const red = Math.min(255, source[i] * light);
-        const green = Math.min(255, source[i + 1] * light);
-        const blue = Math.min(255, source[i + 2] * light + 24 * (1 - light));
+        const n = this.nightMix;
+        const red = Math.min(255, source[i] * light * (1 - n * .08) + n * 10 * (light - .45));
+        const green = Math.min(255, source[i + 1] * light * (1 - n * .11) + n * 12 * (light - .35));
+        const blue = Math.min(255, source[i + 2] * light + (24 + n * 28) * Math.max(0, 1 - light) + n * 18 * Math.max(0, light - .4));
         pixels[p] = 0xff000000 | blue << 16 | green << 8 | red;
       }
     }
@@ -269,6 +278,25 @@ class Lily {
         const green = ((rgba >> 8) & 255) * (1 - shade);
         const blue = ((rgba >> 16) & 255) * (1 - shade * .69);
         pixels[p] = 0xff000000 | blue << 16 | green << 8 | red;
+      }
+    }
+    // Soften staircase silhouette pixels by feathering boundary pixels that
+    // touch empty background, reducing aliased edges on dark night skies.
+    const rowEnd = Math.min(y + h, this.height - 1);
+    const colEnd = Math.min(x + w, this.width - 1);
+    const rowStart = Math.max(y, 1);
+    const colStart = Math.max(x, 1);
+    for (let row = rowStart; row < rowEnd; row++) {
+      let p = row * width + colStart;
+      for (let col = colStart; col < colEnd; col++, p++) {
+        const px = pixels[p];
+        if (!px) continue;
+        const emptyNeighbors = (pixels[p - 1] ? 0 : 1) + (pixels[p + 1] ? 0 : 1)
+          + (pixels[p - width] ? 0 : 1) + (pixels[p + width] ? 0 : 1);
+        if (emptyNeighbors > 0) {
+          const alpha = emptyNeighbors >= 3 ? 132 : emptyNeighbors === 2 ? 176 : 214;
+          pixels[p] = (alpha << 24) | (px & 0x00ffffff);
+        }
       }
     }
   }

@@ -1,0 +1,21 @@
+{
+  "name": "For manar — A New Year’s Letter",
+  "short_name": "For manar",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffdfbb",
+  "theme_color": "#f6c4ae",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

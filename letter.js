@@ -1,21 +1,24 @@
 // A world change belongs to the first thought in each chapter. No timer
 // or song cue advances the reader to the next line.
+// Typography grammar: Crimson Pro italic (`text`/`sub`) for narration,
+// facts, and parallel lists; Ephesis cursive (`script`) strictly for 11
+// short emotional anchors, lead-ins, and punchlines.
 const moments = [
   { world: 'garden', scene: 'surprise', script: 'Good.', text: 'Because I wasn’t finished yet.' },
 
-  { world: 'spring', scene: 'before', script: 'Now, before you say anything…' },
+  { world: 'spring', scene: 'before', text: 'Now, before you say anything…' },
   { scene: 'tease', text: 'No, I’m not your brother.' },
   { scene: 'joke', text: 'Brothers don’t spend this much time building entire gardens for you.' },
   { scene: 'flowers', script: 'Nice try, manar.', text: 'You’re still getting flowers.' },
 
-  { world: 'lake', scene: 'admire', script: 'You know what I love about you?' },
-  { scene: 'eyes', script: 'Those eyes of yours.', flower: 5 },
+  { world: 'lake', scene: 'admire', text: 'You know what I love about you?' },
+  { scene: 'eyes', text: 'Those eyes of yours.', flower: 5 },
   { scene: 'smile', text: 'That smile I could spend a lifetime looking at.', flower: 4 },
   { scene: 'laugh', text: 'That laugh I’d happily embarrass myself just to hear.', flower: 3 },
-  { scene: 'stubborn', text: 'Your stubbornness…', script: 'Okay, maybe not always.', flower: 6 },
-  { scene: 'sweet', text: 'And that adorable way you act when you want me to spoil you.', script: 'As if you even need to ask.', flower: 2 },
+  { scene: 'stubborn', text: 'Your stubbornness…', sub: 'Okay, maybe not always.', flower: 6 },
+  { scene: 'sweet', text: 'And that adorable way you act when you want me to spoil you.', sub: 'As if you even need to ask.', flower: 2 },
 
-  { world: 'study', scene: 'university', script: 'It’s our last year at university.' },
+  { world: 'study', scene: 'university', text: 'It’s our last year at university.' },
   { scene: 'exams', text: 'Between exams, sleepless nights, and everything we’re working toward…' },
   { scene: 'remember', text: 'I just want you to remember something.' },
   { scene: 'proud', script: 'I’m proud of you.' },
@@ -24,7 +27,7 @@ const moments = [
 
   { world: 'home', scene: 'future', text: 'Sometimes I catch myself thinking about our future.' },
   { scene: 'house', script: 'Our little home.' },
-  { scene: 'trips', text: 'Late-night conversations.', script: 'Random trips.' },
+  { scene: 'trips', text: 'Late-night conversations.', sub: 'Random trips.' },
   { scene: 'dinner', text: 'Arguing over what to have for dinner.' },
   { scene: 'wife', text: 'And me still flirting with you, even when you’re already my wife.' },
   { scene: 'especially', script: 'Especially when you’re my wife.' },
@@ -34,13 +37,13 @@ const moments = [
   { scene: 'million', text: 'And I’ll probably tell you a million times more.' },
   { scene: 'today', text: 'But today, I wanted to say it a little differently.' },
   { scene: 'fade', text: 'These flowers in your hands will eventually fade.' },
-  { scene: 'gift', script: 'So I made you a garden that never will.' },
+  { scene: 'gift', text: 'So I made you a garden that never will.' },
   { scene: 'bouquet', script: 'Happy New Year, manar.' },
   { scene: 'toast', text: 'Here’s to another year of us, and a lifetime still to come.' },
   { scene: 'forever', script: 'I love you, forever.' },
 
   { world: 'real', scene: 'wait', script: 'Wait…', text: 'There’s one more world.' },
-  { scene: 'favorite', script: 'My favorite one.' },
+  { scene: 'favorite', text: 'My favorite one.' },
   { scene: 'next-to-you', text: 'The one where you’re sitting right next to me.' },
   { scene: 'look', script: 'Now look at me, manar.' },
 ];
@@ -57,6 +60,7 @@ const air = document.querySelector('.air');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let moment = -1;
 let transitioning = false;
+let replayTimer = null;
 const garden = createGarden(reduced);
 
 function fleck(type, x, y, width, height) {
@@ -97,6 +101,29 @@ if (!reduced.matches) {
       dot.style.opacity = .44 + size * .52;
     }
   }
+
+  // Gentle spring-damped pointer parallax on the floating invitation envelope.
+  const envX = new Physics.Spring(0, 14, 3.2, 16);
+  const envY = new Physics.Spring(0, 14, 3.2, 16);
+  const envTarget = { x: 0, y: 0 };
+  let envLast = performance.now();
+  function tiltEnvelope(now) {
+    if (main.dataset.scene === 'invitation' && !reduced.matches) {
+      const dt = Physics.clamp((now - envLast) * .001, 0, .05);
+      envLast = now;
+      const rx = envX.step(envTarget.x, 0, dt);
+      const ry = envY.step(envTarget.y, 0, dt);
+      envelope.style.translate = `calc(-50% + ${rx}px) calc(-50% + ${ry * .65}px)`;
+      envelope.style.rotate = `${rx * .16}deg`;
+    }
+    requestAnimationFrame(tiltEnvelope);
+  }
+  requestAnimationFrame(tiltEnvelope);
+  window.addEventListener('pointermove', e => {
+    if (main.dataset.scene !== 'invitation' || reduced.matches) return;
+    envTarget.x = (e.clientX / Math.max(1, innerWidth) - .5) * 14;
+    envTarget.y = (e.clientY / Math.max(1, innerHeight) - .5) * 10;
+  }, { passive: true });
 }
 
 async function openEnvelope() {
@@ -159,25 +186,29 @@ function drawHeart() {
     { duration: 1350, easing: 'ease-in-out' });
 }
 
+function composeLine(copy, extraClass) {
+  const body = document.createElement('p');
+  if (extraClass) body.className = extraClass;
+  for (const word of copy.split(' ')) {
+    const span = document.createElement('span');
+    span.textContent = word;
+    if (body.firstChild) body.append(' ');
+    body.append(span);
+  }
+  return body;
+}
+
 function compose(beat) {
   const thought = document.createElement('div');
   thought.className = 'thought';
   thought.dataset.world = main.dataset.world;
   thought.dataset.line = beat.scene;
-  if (beat.text) {
-    const body = document.createElement('p');
-    for (const word of beat.text.split(' ')) {
-      const span = document.createElement('span');
-      span.textContent = word;
-      if (body.firstChild) body.append(' ');
-      body.append(span);
-    }
-    thought.append(body);
-  }
+  if (beat.text) thought.append(composeLine(beat.text));
+  if (beat.sub) thought.append(composeLine(beat.sub, 'sub'));
   if (beat.script) {
     const ink = document.createElement('p');
     ink.className = 'script';
-    if (!beat.text) ink.classList.add('solo');
+    if (!beat.text && !beat.sub) ink.classList.add('solo');
     ink.textContent = beat.script;
     if (['surprise', 'flowers', 'wait'].includes(beat.scene)) thought.prepend(ink);
     else thought.append(ink);
@@ -266,6 +297,8 @@ advance.addEventListener('click', async () => {
   transitioning = true;
   const motion = !reduced.matches;
   if (main.dataset.scene === 'invitation') {
+    envelope.style.translate = '';
+    envelope.style.rotate = '';
     startSong();
     if (motion) {
       scatter();
@@ -278,18 +311,30 @@ advance.addEventListener('click', async () => {
     advance.setAttribute('aria-label', 'Enter the garden');
   } else if (moment < moments.length - 1) {
     if (moment < 0) {
+      // Fade static cover petals out once physics-driven canvas petals take over.
+      for (const p of air.querySelectorAll('.petal')) p.style.opacity = '0';
       await garden.enter(letter);
       letter.hidden = true;
       main.dataset.scene = 'story';
     }
     const beat = moments[++moment];
+    if (beat.scene === 'look') primeFinaleSong();
     await tell(beat);
     if (beat.scene === 'forever') await garden.bloom;
     if (moment === moments.length - 1) {
       main.dataset.scene = 'ending';
       advance.hidden = true;
-      replay.hidden = false;
-      replay.focus({ preventScroll: true });
+      startFinaleSong();
+      // Rest quietly on the final line without stealing focus (prevents
+      // accidental Enter/Space restarts) and reveal the replay icon later.
+      clearTimeout(replayTimer);
+      if (reduced.matches) {
+        replay.hidden = false;
+      } else {
+        replayTimer = setTimeout(() => {
+          if (main.dataset.scene === 'ending') replay.hidden = false;
+        }, 4500);
+      }
     } else {
       advance.setAttribute('aria-label', moments[moment + 1].scene === 'bouquet' ? 'Reveal flowers' : 'Next line');
     }
@@ -298,8 +343,13 @@ advance.addEventListener('click', async () => {
 });
 
 replay.addEventListener('click', () => {
+  clearTimeout(replayTimer);
+  replayTimer = null;
   garden.reset();
   restoreSong();
+  for (const p of air.querySelectorAll('.petal')) p.style.opacity = '';
+  envelope.style.translate = '';
+  envelope.style.rotate = '';
   words.replaceChildren();
   words.hidden = replay.hidden = true;
   delete main.dataset.world;

@@ -16,6 +16,9 @@
   font: italic 450 1rem 'Crimson Pro', Georgia, serif;
   --edge: clamp(16px, 3.7vmin, 46px);
   --script: Ephesis, cursive;
+  --script-accent: 1.58em;
+  --script-hero: min(2.05em, 11vw);
+  --script-name: min(3.1em, 18.5vw);
   --height: 100svh;
 }
 * { box-sizing: border-box; }
@@ -147,12 +150,32 @@ button { border: none; padding: 0; color: inherit; font: inherit; background: no
 #music { right: var(--edge); }
 #music[aria-pressed="true"] .slash { display: none; }
 #music[aria-pressed="true"] { animation: pulse 2.4s infinite; }
-#replay { left: var(--edge); animation: appear 1s both; }
+#replay { left: var(--edge); opacity: .72; animation: appear 1.8s ease both; }
+#replay:hover, #replay:focus-visible { opacity: 1; }
 @media (hover:hover) {
   .round:hover { background: #fff6e4; scale: 1.08; }
 }
 [data-scene="opening"] header { opacity: 0; transform: translateY(-18%); }
-main:not([data-scene="invitation"], [data-scene="opening"]) :is(header, .envelope) { display: none; }
+[data-scene="opening"] .hint { opacity: 0; }
+main:not([data-scene="invitation"], [data-scene="opening"]) :is(header, .envelope, .hint) { display: none; }
+.hint {
+  position: absolute;
+  left: 50%;
+  top: 83%;
+  translate: -50% -50%;
+  text-transform: uppercase;
+  font: 600 clamp(9.5px, 1.3svh, 13px)/1.5 Georgia, serif;
+  letter-spacing: .28em;
+  padding-left: .28em;
+  color: #6b3b28;
+  text-shadow: 0 1px 10px #fff3c9dd, 0 2px 18px #fff3c9aa;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: .78;
+  animation: breathe 3.2s ease-in-out infinite;
+  transition: opacity .45s;
+}
+@keyframes breathe { 0%, 100% { opacity: .48; } 50% { opacity: .94; } }
 @keyframes float {
   0%, 100% { transform: translateY(0) rotate(-4deg); }
   50% { transform: translateY(-2.8%) rotate(-3deg); }
@@ -206,14 +229,15 @@ article::before {
 .thought { grid-area: 1 / 1; align-self: center; min-width: 0; position: relative; top: -15%; }
 .thought span { display: inline-block; }
 .thought p + p { margin-top: .36em; }
+.thought .sub { opacity: .9; }
 .thought .script {
-  font: 400 1.63em/1.22 var(--script);
+  font: 400 var(--script-accent)/1.22 var(--script);
   width: fit-content;
   margin-inline: auto;
   padding-inline: .1em;
 }
-.thought .solo { font-size: 1.98em; }
-.thought .solo:only-child { font-size: min(1.98em, 11vw); }
+.thought .solo { font-size: var(--script-hero); }
+.thought .solo:only-child { font-size: var(--script-hero); }
 .thought[data-world="garden"] { top: -7%; }
 .thought[data-world="spring"] {
   color: #482333;
@@ -225,13 +249,11 @@ article::before {
 }
 .thought[data-world="study"] { text-shadow: 0 1px 5px #140d19, 0 1px 16px #120b18; }
 .thought[data-world="real"] { top: 0; text-shadow: 0 0 20px #f8ac8d42; }
-.thought[data-line="name"] .script { font-size: min(3.15em, 19vw); color: #ffc7d4; }
-.thought[data-line="tease"] { color: #902640; font-size: 1.18em; text-shadow: 0 1px 9px #fff9ec, 0 3px 18px #fff9ec, 0 4px 4px #ffe9d6; }
+.thought[data-line="name"] .script { font-size: var(--script-name); color: #ffc7d4; }
+.thought[data-line="tease"] { color: #902640; text-shadow: 0 1px 9px #fff9ec, 0 3px 18px #fff9ec, 0 4px 4px #ffe9d6; }
 .thought[data-line="look"] .script { color: #ffe6d5; }
 .thought[data-line="look"] .ink-trail { color: #e7a299; }
 .thought:is([data-line="bouquet"], [data-line="toast"], [data-line="forever"]) { top: -29%; }
-.thought[data-line="toast"] { font-size: .91em; }
-.thought[data-line="bouquet"] .script { font-size: min(2.12em, 11.2vw); }
 /* The stars world is bright purple and pink behind the text. Back every
    thought with a soft dark halo so the cream lettering stays readable. */
 .thought[data-world="stars"] { text-shadow: 0 1px 2px rgba(20, 8, 34, .9), 0 2px 7px rgba(20, 8, 34, .72), 0 0 18px rgba(20, 8, 34, .45); }
@@ -246,8 +268,6 @@ article::before {
   pointer-events: none;
 }
 .thought[data-line="name"] .script { text-shadow: 0 1px 3px rgba(20, 8, 34, .95), 0 2px 9px rgba(20, 8, 34, .8), 0 0 20px rgba(20, 8, 34, .5); }
-.thought[data-line="sweet"] .script { font-size: 1.52em; }
-.thought[data-line="sweet"] .script { font-size: 1.52em; text-shadow: 0 1px 9px #fff9ec, 0 3px 18px #fff9ec, 0 4px 4px #ffe9d6; }
 .ink-trail {
   display: block;
   margin: .16em auto 0;

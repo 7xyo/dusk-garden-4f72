@@ -6,8 +6,14 @@
   <meta name="theme-color" content="#f6c4ae">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <title>For manar — A New Year’s Letter</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
   <link rel="stylesheet" href="style.css">
   <script defer src="vendor/gsap.min.js"></script>
+  <script defer src="physics.js"></script>
   <script defer src="music.js"></script>
   <script defer src="lake.js"></script>
   <script defer src="garden.js"></script>
@@ -89,6 +95,7 @@
       <span class="wax"><img src="art/wax.webp" alt=""></span>
     </div>
     <img class="pocket-front" src="art/pocket.webp" alt="" hidden>
+    <p class="hint" aria-hidden="true">Tap to open</p>
     <article hidden aria-live="polite">
       <div class="message">
         <h2>Hey, manar…</h2>
@@ -106,7 +113,15 @@
     </template>
     <button id="advance" type="button" aria-label="Open letter"></button>
   </main>
-  <audio id="song" src="song.mp3" preload="none" loop></audio>
+  <!-- Drop start_song.m4a / start_song.mp3 and final_song.m4a / final_song.mp3 beside index.html -->
+  <audio id="song" preload="metadata" loop>
+    <source src="start_song.m4a" type="audio/mp4">
+    <source src="start_song.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="song2" preload="none" loop>
+    <source src="final_song.m4a" type="audio/mp4">
+    <source src="final_song.mp3" type="audio/mpeg">
+  </audio>
   <button id="music" class="round" type="button" aria-label="Play music" aria-pressed="false" title="Play music" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
       <path d="M9 17.7V6l11-2.8v11.5M9 9l11-2.8"/>
