@@ -10,6 +10,9 @@
   font-weight: 450;
   font-display: swap;
 }
+html {
+  background: #ffdfbb;
+}
 :root {
   color: #562e22;
   background: #ffdfbb;
@@ -23,7 +26,7 @@
 }
 * { box-sizing: border-box; }
 body, p, h1, h2 { margin: 0; }
-body { overflow: hidden; -webkit-tap-highlight-color: transparent; }
+body { overflow: hidden; -webkit-tap-highlight-color: transparent; background: #ffdfbb; }
 .garden, .air, main, #advance {
   position: absolute;
   inset: 0;
@@ -87,6 +90,11 @@ h1 { margin: .14em 0 .04em; word-spacing: .04em; }
   aspect-ratio: 1000 / 640;
 }
 .envelope {
+  /* Fallback so the sealed envelope reads before pocket/flap/wax decode. */
+  background: linear-gradient(125deg, #ffe5b6, #fff3d5 21%, #fff0d2 77%, #f5d39f);
+  border: 1px solid #fff9e5;
+  border-radius: 5px;
+  box-shadow: 0 20px 46px #5b29123d, 0 4px 8px #7f532736;
   filter: drop-shadow(0 3px 3px #54250546) drop-shadow(0 19px 19px #71360857);
   animation: float 5s ease-in-out infinite;
   perspective: 1450px;

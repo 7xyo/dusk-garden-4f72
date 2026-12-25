@@ -51,6 +51,13 @@ Repository: `7xyo/dusk-garden-4f72` (branch: `main`)
   - Visual previews copied & embedded in `walkthrough.md` (icon, before/after `study` steam cleanup, before/after moonlit *Lilium* bouquet, `home` cottage mockup, printable `qr-card.png`).
   - Minor final polish: softened `drawPollen` mote size/opacity in `bouquet.js` (`node --check` re-passed).
 
+## Phase 8 — Black Under the Message Fix (2026-12-25)
+
+- **Root cause**: `:root { background }` does not paint the viewport; `body` computed to `rgba(0,0,0,0)`. When `art/portrait.webp` (804 KB) / `art/garden.webp` (1.4 MB) hadn't decoded yet — or failed on a slow phone — the browser's black canvas showed through behind the envelope and the note. The envelope also had no fallback while `pocket`/`flap`/`wax` were pending.
+- **Fix** (`style.css` only): added `html { background: #ffdfbb }` + `body { background: #ffdfbb }`, and gave `.envelope` a paper-gradient fallback (same palette as `article`) so the sealed card reads before its art decodes.
+- **Verified in WebKit (390×844, http://127.0.0.1:8080)**: invitation, note, and Chapter 1 render correctly with art loaded; with every `art/*.webp` forced to 404 the page now shows peach + paper fallback instead of black, and tap-through still reaches `story`/`garden`. Reduced-motion shim path also clean. No JS changes.
+- **Verified in real Chrome** (headless shell 160.0.8195.19, 390×844, mobile emulation, puppeteer-core): normal run and all-`art/*.webp`-aborted run both reach `story`/`garden` with "Good. Because I wasn't finished yet." All 6 screenshots pixel-checked at **0.00% black**; no-art initial shows peach + paper envelope fallback. The only console errors are the expected missing `start_song.*` 404s.
+
 ## Remaining Manual Steps
 
 1. **Drop chosen audio files** beside `index.html`: `start_song.m4a` (or `.mp3`) and `final_song.m4a` (or `.mp3`). *(Keep copyrighted tracks out of public git commits.)*
