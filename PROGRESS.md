@@ -64,6 +64,13 @@ Repository: `7xyo/dusk-garden-4f72` (branch: `main`)
 - Verified in real Chrome (headless shell 160, 390×844, `http://127.0.0.1:8080/`): `#song` plays `start_song.m4a` from the envelope tap, hushed to `volume: 0.14` on entering `world: 'real'`; `final_song.mp3` returns 200 and loads via the `.m4a`→`.mp3` fallback. No JS errors.
 - User confirmed both tracks are redistributable, so both are committed (overriding the earlier keep-audio-local note).
 
+## Phase 10 — iOS Verification + QR Refresh (2026-12-26)
+
+- **iOS check (WebKit, 390×844, iPhone 17.5 UA)**: full tap-through of all 7 chapters (`garden` → `spring` → `lake` → `study` → `home` → `stars` → `real` → `ending`), then replay reset. WebGL2, `AudioContext`, `canPlayType('audio/mp4')`/`('audio/mpeg')` all OK; `#song` starts on the envelope tap; at `ending` `#song2` plays `final_song.mp3` (`readyState` 4) and `#replay` reveals after the 4.5s pause. The ghost text behind the final line is intentional canvas ink (`garden.js` `scatterInk`), not a DOM leak — `#words` holds one child throughout.
+- **Live-site Chrome check**: `https://7xyo.github.io/dusk-garden-4f72/` serves `start_song.m4a` (206, `readyState` 4, `currentTime` advancing) and `final_song.mp3` (200).
+- **Known gap**: the read-only-`volume` → Web Audio `GainNode` fallback (`music.js:6-8, 39-47`) is code-reviewed only — headless WebKit reports writable `volume`, so the fallback path was not exercised at runtime. Real iPhone Safari hardware test still recommended.
+- **QR**: `print/qr-only.png` regenerated (880×880, error level H) and `print/qr-card.png` restored from `print/qr-card.svg` (300 DPI, 60×90 mm). Both machine-decoded with OpenCV to `https://7xyo.github.io/dusk-garden-4f72/`. `print/` remains gitignored.
+
 ## Remaining Manual Steps
 
 1. **Drop chosen audio files** beside `index.html`: `start_song.m4a` (or `.mp3`) and `final_song.m4a` (or `.mp3`). *(Keep copyrighted tracks out of public git commits.)*
